@@ -1,0 +1,35 @@
+# Fails a pull request whose body doesn't tick a "/pstack:<skill>" line for each skill in
+# `skills`. Bots, such as Renovate and release-please, are exempt. The job reads the body from
+# the event through an environment variable and has no checkout step. The caller runs it on
+# pull_request with the types opened, edited, reopened and synchronize, and needs no permissions.
+name: pr-checklist
+
+on:
+  workflow_call:
+    inputs:
+      skills:
+        description: Space-separated skills whose checklist lines must be ticked.
+        type: string
+        default: deslop unslop
+
+permissions: {}
+
+jobs:
+  checklist:
+    if: github.event.pull_request.user.type != 'Bot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check the checklist lines are ticked
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+          SKILLS: ${{ inputs.skills }}
+        run: |
+          missing=0
+          for skill in $SKILLS; do
+            if ! grep -Eq "^- \[[xX]\] .*/pstack:${skill}" <<<"$BODY"; then
+              echo "::error::The body has no ticked /pstack:${skill} line. Copy the checklist from the pull request template and fill it in."
+              missing=1
+            fi
+          done
+          exit "$missing"
