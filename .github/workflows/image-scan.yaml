@@ -1,8 +1,8 @@
-# Scans the newest release's image, a pre-release too, with Trivy, which finds advisories published after the
-# release. It fails only on HIGH and CRITICAL findings that have a fix, because each one has a
-# next step: a dependency or base image bump and a release. Unfixed findings and lower
-# severities would fail it on days with nothing to do. The caller sets the schedule and needs
-# `contents: read` and `packages: read`.
+# Scans the image of the newest release, or pre-release, with Trivy. It finds advisories
+# published after the release. It fails only on HIGH and CRITICAL findings that have a fix,
+# because each one has a next step: a dependency or base image bump and a release. Unfixed
+# findings and lower severities would fail it on days with nothing to do. The caller sets the
+# schedule and needs `contents: read` and `packages: read`.
 name: image-scan
 
 on:
