@@ -1,8 +1,8 @@
-# Scans the latest release's image with Trivy, which finds advisories published after the
-# release. It fails only on HIGH and CRITICAL findings that have a fix, because each one has a
-# next step: a dependency or base image bump and a release. Unfixed findings and lower
-# severities would fail it on days with nothing to do. The caller sets the schedule and needs
-# `contents: read` and `packages: read`.
+# Scans the image of the newest release, or pre-release, with Trivy. It finds advisories
+# published after the release. It fails only on HIGH and CRITICAL findings that have a fix,
+# because each one has a next step: a dependency or base image bump and a release. Unfixed
+# findings and lower severities would fail it on days with nothing to do. The caller sets the
+# schedule and needs `contents: read` and `packages: read`.
 name: image-scan
 
 on:
@@ -32,7 +32,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           IMAGE: ${{ inputs.image }}
         run: |
-          tag=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
+          # Not `gh release view`, which finds no pre-release.
+          tag=$(gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --limit 1 --json tagName --jq '.[0].tagName')
           echo "image=${IMAGE:-ghcr.io/$GITHUB_REPOSITORY}:${tag#v}" >> "$GITHUB_OUTPUT"
       - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         env:
